@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "main.tsx",
+    "App.tsx",
+    "vite-env.d.ts",
+    "pages",
+    "components/Menu.tsx",
+    "components/Layout.tsx",
+    "components/CategoryPage.tsx",
+    "components/ItemGrid.tsx",
+    "components/ItemModal.tsx",
+    "components/InteractiveImage.tsx",
+    "lib/hygraph.ts",
+    "lib/data.tsx",
+    "lib/types.ts",
+    "lib/utils.ts",
+    "lib/homeConfig.ts"
+  ],
+  "exclude": ["node_modules", "app"]
+}
