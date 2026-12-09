@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
+import ShippingModal, {
+  type ShippingDetails,
+} from "../components/ShippingModal";
 import { fetchProducts } from "../lib/hygraph";
 import type { Product } from "../lib/types";
 import EmbedPlayerTile from "@/components/EmbedPlayerTile";
@@ -15,11 +18,9 @@ function formatPrice(value: number) {
 
 function ProductCard({
   product,
-  buying,
   onBuy,
 }: {
   product: Product;
-  buying: boolean;
   onBuy: () => void;
 }) {
   const images = product.images?.images ?? [];
@@ -58,10 +59,9 @@ function ProductCard({
         <button
           type="button"
           onClick={onBuy}
-          disabled={buying}
-          className="cursor-pointer mt-4 bg-red-500 px-3 py-2 font-medium uppercase tracking-wide text-pink-site transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer mt-4 bg-red-500 px-3 py-2 font-medium uppercase tracking-wide text-pink-site transition-opacity hover:opacity-80"
         >
-          {buying ? "Loading" : "Buy now"}
+          Buy now
         </button>
       </div>
     </article>
@@ -72,7 +72,9 @@ export default function Store() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [buyingSlug, setBuyingSlug] = useState<string | null>(null);
+  const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,22 +93,29 @@ export default function Store() {
     };
   }, []);
 
-  async function buy(slug: string) {
-    setBuyingSlug(slug);
-    setError(null);
+  function closeModal() {
+    if (submitting) return;
+    setCheckoutProduct(null);
+    setCheckoutError(null);
+  }
+
+  async function buy(details: ShippingDetails) {
+    if (!checkoutProduct) return;
+    setSubmitting(true);
+    setCheckoutError(null);
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify({ slug: checkoutProduct.slug, customer: details }),
       });
       if (!response.ok) throw new Error("checkout failed");
       const { checkoutUrl } = (await response.json()) as { checkoutUrl?: string };
       if (!checkoutUrl) throw new Error("no checkout url");
       window.location.href = checkoutUrl;
     } catch {
-      setError("Could not start checkout. Please try again.");
-      setBuyingSlug(null);
+      setCheckoutError("Could not start checkout. Please try again.");
+      setSubmitting(false);
     }
   }
 
@@ -124,8 +133,7 @@ export default function Store() {
             <ProductCard
               key={product.slug}
               product={product}
-              buying={buyingSlug === product.slug}
-              onBuy={() => buy(product.slug)}
+              onBuy={() => setCheckoutProduct(product)}
             />
           ))}
         </div>
@@ -134,6 +142,17 @@ export default function Store() {
           <div className="mt-8 text-center text-red-700">{error}</div>
         )}
       </div>
+
+      {checkoutProduct && (
+        <ShippingModal
+          productName={checkoutProduct.name}
+          priceLabel={formatPrice(checkoutProduct.price)}
+          submitting={submitting}
+          error={checkoutError}
+          onClose={closeModal}
+          onSubmit={buy}
+        />
+      )}
     </Layout>
   );
 }

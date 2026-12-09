@@ -34,6 +34,45 @@ interface ProductRecord {
   price: number;
 }
 
+interface CustomerDetails {
+  name: string;
+  email: string;
+  streetAndNumber: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  region?: string;
+}
+
+function parseCustomer(input: unknown): CustomerDetails | null {
+  if (!input || typeof input !== "object") return null;
+
+  const raw = input as Record<string, unknown>;
+  const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+  const name = str(raw.name);
+  const email = str(raw.email);
+  const streetAndNumber = str(raw.streetAndNumber);
+  const postalCode = str(raw.postalCode);
+  const city = str(raw.city);
+  const country = str(raw.country).toUpperCase();
+  const region = str(raw.region);
+
+  if (!name || !email || !streetAndNumber || !city || !country) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (!/^[A-Z]{2}$/.test(country)) return null;
+
+  return {
+    name,
+    email,
+    streetAndNumber,
+    postalCode,
+    city,
+    country,
+    region: region || undefined,
+  };
+}
+
 async function fetchProductBySlug(slug: string): Promise<ProductRecord | null> {
   if (!HYGRAPH_ENDPOINT) throw new Error("Hygraph endpoint is not configured");
 
@@ -69,6 +108,12 @@ app.post("/api/checkout", async (req, res) => {
       return;
     }
 
+    const customer = parseCustomer(req.body?.customer);
+    if (!customer) {
+      res.status(400).json({ error: "Missing or invalid shipping details" });
+      return;
+    }
+
     // Always resolve the price server-side; never trust the client.
     const product = await fetchProductBySlug(slug);
     if (!product) {
@@ -76,12 +121,39 @@ app.post("/api/checkout", async (req, res) => {
       return;
     }
 
+    const [givenName, ...rest] = customer.name.split(/\s+/);
+    const familyName = rest.join(" ") || givenName;
+
+    const address = {
+      givenName,
+      familyName,
+      email: customer.email,
+      streetAndNumber: customer.streetAndNumber,
+      postalCode: customer.postalCode || undefined,
+      city: customer.city,
+      country: customer.country,
+      region: customer.region,
+    };
+
     const payment = await getMollie().payments.create({
       amount: { currency: CURRENCY, value: product.price.toFixed(2) },
       description: product.name,
       redirectUrl: `${SITE_URL}/store/thanks`,
       webhookUrl: `${SITE_URL}/api/webhook`,
-      metadata: { slug: product.slug },
+      // Customer + shipping details are stored on the payment and shown in the
+      // Mollie dashboard, alongside the free-form metadata below.
+      billingAddress: address,
+      shippingAddress: address,
+      metadata: {
+        slug: product.slug,
+        name: customer.name,
+        email: customer.email,
+        streetAndNumber: customer.streetAndNumber,
+        postalCode: customer.postalCode,
+        city: customer.city,
+        country: customer.country,
+        region: customer.region ?? "",
+      },
     });
 
     res.json({ checkoutUrl: payment.getCheckoutUrl() });
@@ -102,8 +174,13 @@ app.post("/api/webhook", async (req, res) => {
   try {
     const payment = await getMollie().payments.get(id);
     if (payment.status === "paid") {
-      // Fulfilment point: e.g. email the buyer a download link / mark the order.
-      console.log(`[store] payment ${id} paid`, payment.metadata);
+      // Fulfilment point: the shipping details live on payment.metadata and are
+      // also visible on the transaction in the Mollie dashboard.
+      const m = (payment.metadata ?? {}) as Record<string, unknown>;
+      console.log(
+        `[store] payment ${id} paid — ${m.name ?? "?"} <${m.email ?? "?"}> ` +
+        `${m.streetAndNumber ?? ""}, ${m.postalCode ?? ""} ${m.city ?? ""} ${m.country ?? ""}`,
+      );
     }
     res.sendStatus(200);
   } catch (error) {

@@ -34,7 +34,7 @@ export default function StoreReturn() {
         {message && <div className="text-xl text-ink">{message}</div>}
         <Link
           to="/store"
-          className="rounded-full bg-ink px-6 py-3 font-medium uppercase tracking-wide text-pink-site transition-opacity hover:opacity-80"
+          className="bg-ink px-6 py-2 font-medium uppercase tracking-wide text-pink-site transition-opacity hover:opacity-80"
         >
           Back to store
         </Link>
