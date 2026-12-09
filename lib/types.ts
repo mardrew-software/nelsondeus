@@ -52,3 +52,13 @@ export interface SiteData {
   items: Item[];
   abouts: About[];
 }
+
+export interface Product {
+  name: string;
+  slug: string;
+  price: number;
+  createdAt?: string | null | Date;
+  description?: { html?: string } | null;
+  images?: HygraphImagesBlock | null;
+  embedPlayer?: string | null;
+}

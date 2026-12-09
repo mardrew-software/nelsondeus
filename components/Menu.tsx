@@ -124,7 +124,7 @@ export default function Menu() {
               </Link>
             )}
 
-            <nav className="flex flex-col items-center gap-4 md:gap-8">
+            <nav className="mb-8 flex flex-col items-center gap-4 md:gap-8">
               {LINKS.map((link, i) => (
                 <motion.div
                   key={link.to}
@@ -135,7 +135,7 @@ export default function Menu() {
                   <Link
                     to={link.to}
                     onClick={() => setOpen(false)}
-                    style={{ fontFamily: "Faster One, sans-serif", fontSize: "48px" }}
+                    style={{ fontFamily: "Faster One, sans-serif", fontSize: "42px" }}
                     className="text-4xl font-light uppercase tracking-tight text-pink-site transition-colors hover:text-white md:text-12xl"
                   >
                     {link.label}

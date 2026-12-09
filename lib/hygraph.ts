@@ -1,5 +1,5 @@
 import { GraphQLClient, gql } from "graphql-request";
-import type { SiteData } from "./types";
+import type { Product, SiteData } from "./types";
 
 const endpoint = import.meta.env.VITE_HYGRAPH_ENDPOINT as string | undefined;
 export const hygraphClient = endpoint
@@ -75,4 +75,32 @@ export async function fetchSiteData(): Promise<SiteData> {
   }
   const data = hygraphClient.request<SiteData>(SITE_QUERY);
   return data;
+}
+
+const PRODUCTS_QUERY = gql`
+  query Products {
+    products(first: 100) {
+      name
+      createdAt
+      price
+      slug
+      createdAt
+      description {
+        html
+      }
+      embedPlayer
+      images {
+        cols
+        images {
+          url
+        }
+      }
+    }
+  }
+`;
+
+export async function fetchProducts(): Promise<Product[]> {
+  if (!hygraphClient) return [];
+  const data = await hygraphClient.request<{ products: Product[] }>(PRODUCTS_QUERY);
+  return data.products;
 }
