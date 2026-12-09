@@ -121,7 +121,7 @@ export default function Store() {
 
   return (
     <Layout title="store">
-      <div className="px-6 py-16 md:py-24">
+      <div className="px-4 py-8 md:px-10 md:py-12">
         {loading && <div className="text-center text-ink/60">Loading…</div>}
 
         {!loading && products.length === 0 && (
