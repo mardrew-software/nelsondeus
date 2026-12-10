@@ -111,7 +111,7 @@ export default function ItemGrid({ items }: ItemGridProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-12 px-4 py-8 md:px-10 md:py-12">
+      <div className="flex flex-col gap-12">
         {items.sort((a, b) => (b.date ? new Date(b.date).getTime() : 0) - (a.date ? new Date(a.date).getTime() : 0)).map((item) => {
           const blocks = normalizeBlocks(item.images);
           const embedUrl = resolveEmbedUrl(item.embedPlayer) ?? undefined;

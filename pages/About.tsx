@@ -66,7 +66,7 @@ export default function About() {
 
     return (
         <Layout>
-            <div className="px-6 py-8 md:px-10 md:py-12">
+            <div>
                 {loading && <div className="text-ink/60">Loading…</div>}
                 {error && <div className="text-red-700">Failed to load content.</div>}
                 <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[30%_1fr] sm:gap-12">

@@ -1,41 +1,53 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
-import InteractiveImage from "../components/InteractiveImage";
-import { HOME_BASE_IMAGE, HOTSPOTS } from "../lib/homeConfig";
-
-const MOBILE_LINKS = [
-  { label: "visuals", to: "/visuals" },
-  { label: "music", to: "/music" },
-  { label: "about", to: "/about" },
-];
+import { HOME_BASE_IMAGE } from "../lib/homeConfig";
+import { LINKS, SOCIAL_MEDIA_LINKS } from "@/lib/utils";
 
 export default function Home() {
   return (
     <Layout>
       {/* Desktop: full interactive collage */}
-      <div className="hidden min-h-screen items-center justify-center px-4 py-8 md:flex">
-        <InteractiveImage baseImage={HOME_BASE_IMAGE} hotspots={HOTSPOTS} />
+      <div className="hidden min-h-screen items-center justify-center md:flex">
+        {/* <InteractiveImage baseImage={HOME_BASE_IMAGE} hotspots={HOTSPOTS} /> */}
+        <img src={HOME_BASE_IMAGE} alt="Nelson Deus" className="max-h-full" draggable={false} />
       </div>
 
       {/* Mobile: simplified layout (hover-based animation not viable on touch) */}
-      <div className="flex min-h-screen flex-col items-center justify-center gap-10 px-6 py-12 md:hidden">
-        <img
-          src={HOME_BASE_IMAGE}
-          alt="Nelson Deus"
-          className="w-full max-w-md select-none"
-          draggable={false}
-        />
-        <nav className="flex w-full flex-col items-center gap-6">
-          {MOBILE_LINKS.map((link) => (
+      <div className="w-full min-h-screen md:hidden">
+        <div className="pt-16 h-full w-full flex flex-col justify-center items-center gap-10">
+          <nav className="flex w-full flex-col justify-center items-center gap-6">
+            {LINKS.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                style={{ fontFamily: "Faster One, sans-serif", fontSize: "42px" }}
+                className="text-4xl font-light uppercase tracking-tight text-black transition-colors hover:text-white md:text-12xl"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <img
+            src={HOME_BASE_IMAGE}
+            alt="Nelson Deus"
+            className="w-full max-w-md select-none"
+            draggable={false}
+          />
+        </div>
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full flex items-center gap-4 flex-wrap justify-center">
+          {SOCIAL_MEDIA_LINKS.map(({ label, to, Icon, weight = "fill" }) => (
             <Link
-              key={link.to}
-              to={link.to}
-              className="w-full max-w-xs rounded-full border border-ink py-4 text-center text-2xl font-medium uppercase tracking-wide text-ink transition-colors hover:bg-ink hover:text-pink-site"
+              key={label}
+              to={to}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black transition-colors hover:text-white"
+              aria-label={label}
             >
-              {link.label}
+              <Icon size={28} weight={weight} />
             </Link>
           ))}
-        </nav>
+        </div>
       </div>
     </Layout>
   );

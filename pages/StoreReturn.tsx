@@ -28,7 +28,7 @@ export default function StoreReturn() {
 
   return (
     <Layout title="thanks">
-      <div className="flex flex-col items-center gap-6 px-6 py-24 text-center">
+      <div className="flex flex-col items-center gap-6 text-center">
         {error && <div className="text-red-700">{error}</div>}
         {!error && !message && <div className="text-ink/60">Checking your payment…</div>}
         {message && <div className="text-xl text-ink">{message}</div>}

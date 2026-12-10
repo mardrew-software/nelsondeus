@@ -1,82 +1,11 @@
-import { useState, type ComponentType } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AppleLogoIcon,
   ArrowLeft,
-  DiscIcon,
-  EqualizerIcon,
-  InstagramLogoIcon,
-  ParallelogramIcon,
-  SpotifyLogoIcon,
-  XIcon,
-  YoutubeLogoIcon,
-  type IconProps,
+  XIcon
 } from "@phosphor-icons/react";
-
-interface MenuLink {
-  label: string;
-  to: string;
-}
-
-interface SocialMediaLink {
-  label: string;
-  to: string;
-  Icon: ComponentType<IconProps>;
-  weight?: IconProps["weight"];
-}
-
-const LINKS: MenuLink[] = [
-  { label: "visuals", to: "/visuals" },
-  { label: "music", to: "/music" },
-  { label: "about", to: "/about" },
-  { label: "store", to: "/store" },
-];
-
-const SOCIAL_MEDIA_LINKS: SocialMediaLink[] = [
-  {
-    label: "Follow on Instagram",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: InstagramLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on YouTube",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: YoutubeLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Apple Music",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: AppleLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Deezer",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: EqualizerIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Spotify",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: SpotifyLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Qobuz",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: DiscIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Bandcamp",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: ParallelogramIcon,
-    weight: "fill",
-  },
-];
+import { LINKS, SOCIAL_MEDIA_LINKS } from "@/lib/utils";
 
 export default function Menu() {
   const [open, setOpen] = useState(false);
@@ -92,7 +21,7 @@ export default function Menu() {
           aria-expanded={open}
           onClick={() => setOpen(true)}
           onMouseEnter={() => setOpen(true)}
-          className="fixed left-6 top-6 z-50 h-10 w-10 shrink-0 rounded-full bg-black shadow-lg focus:outline-none focus:ring-2 focus:ring-black/30"
+          className="fixed right-6 top-6 z-50 h-10 w-10 shrink-0 rounded-full bg-black shadow-lg focus:outline-none focus:ring-2 focus:ring-black/30"
           animate={{ y: [0, -8, 0] }}
           transition={{
             duration: 1.6,
@@ -148,7 +77,7 @@ export default function Menu() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 flex-wrap justify-center"
+              className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 justify-center"
             >
               {SOCIAL_MEDIA_LINKS.map(({ label, to, Icon, weight = "fill" }) => (
                 <Link

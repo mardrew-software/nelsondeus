@@ -1,4 +1,15 @@
+import { ComponentType } from "react";
 import type { HygraphImagesBlock } from "./types";
+import {
+  AppleLogoIcon,
+  DiscIcon,
+  EqualizerIcon,
+  InstagramLogoIcon,
+  ParallelogramIcon,
+  SpotifyLogoIcon,
+  YoutubeLogoIcon,
+  type IconProps,
+} from "@phosphor-icons/react";
 
 export interface FlatImage {
   url: string;
@@ -93,3 +104,67 @@ export function formatDate(date?: string | null): string {
   if (Number.isNaN(d.getTime())) return date;
   return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
+
+interface MenuLink {
+  label: string;
+  to: string;
+}
+
+interface SocialMediaLink {
+  label: string;
+  to: string;
+  Icon: ComponentType<IconProps>;
+  weight?: IconProps["weight"];
+}
+
+export const LINKS: MenuLink[] = [
+  { label: "visuals", to: "/visuals" },
+  { label: "music", to: "/music" },
+  { label: "about", to: "/about" },
+  { label: "store", to: "/store" },
+];
+
+export const SOCIAL_MEDIA_LINKS: SocialMediaLink[] = [
+  {
+    label: "Follow on Instagram",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: InstagramLogoIcon,
+    weight: "fill",
+  },
+  {
+    label: "Follow on YouTube",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: YoutubeLogoIcon,
+    weight: "fill",
+  },
+  {
+    label: "Follow on Apple Music",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: AppleLogoIcon,
+    weight: "fill",
+  },
+  {
+    label: "Follow on Deezer",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: EqualizerIcon,
+    weight: "fill",
+  },
+  {
+    label: "Follow on Spotify",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: SpotifyLogoIcon,
+    weight: "fill",
+  },
+  {
+    label: "Follow on Qobuz",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: DiscIcon,
+    weight: "fill",
+  },
+  {
+    label: "Follow on Bandcamp",
+    to: "https://www.instagram.com/_nelson_deus",
+    Icon: ParallelogramIcon,
+    weight: "fill",
+  },
+];
