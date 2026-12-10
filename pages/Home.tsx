@@ -13,7 +13,7 @@ export default function Home() {
       </div>
 
       {/* Mobile: simplified layout (hover-based animation not viable on touch) */}
-      <div className="w-full min-h-screen md:hidden">
+      <div className="w-full flex flex-col justify-between min-h-[calc(100vh-60px)] md:hidden">
         <div className="pt-16 h-full w-full flex flex-col justify-center items-center gap-10">
           <nav className="flex w-full flex-col justify-center items-center gap-6">
             {LINKS.map((link) => (
@@ -34,7 +34,7 @@ export default function Home() {
             draggable={false}
           />
         </div>
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full flex items-center gap-4 flex-wrap justify-center">
+        <div className="flex items-center gap-4 flex-wrap justify-center">
           {SOCIAL_MEDIA_LINKS.map(({ label, to, Icon, weight = "fill" }) => (
             <Link
               key={label}
