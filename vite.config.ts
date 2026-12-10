@@ -11,6 +11,8 @@ export default defineConfig({
         },
     },
     server: {
+        allowedHosts: ["localhost", "balmy-pasted-leggings.ngrok-free.dev"],
+        port: 3000,
         proxy: {
             "/api": "http://localhost:3001",
         },
