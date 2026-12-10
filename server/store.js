@@ -1,57 +1,35 @@
-// Shared store logic, deliberately free of third-party dependencies.
+// Shared store logic for the local dev server and the Vercel functions.
 //
-// It only relies on the global `fetch` (Node 18+) so it can run unchanged in the
-// local Express server and inside the Vercel serverless function. Keeping the
-// function's import graph free of CommonJS-only packages (Express, node-fetch,
-// the Mollie SDK) avoids the `Dynamic require of "..." is not supported` crash
-// that caused FUNCTION_INVOCATION_FAILED when Vercel bundled the function.
+// Deliberately plain CommonJS JavaScript with zero third-party dependencies
+// (only the global `fetch`, Node 18+). CommonJS keeps the import format
+// unambiguous inside Vercel's Node runtime — TypeScript compiled to ESM inside
+// a CommonJS package was crashing on load with FUNCTION_INVOCATION_FAILED.
 
 const MOLLIE_API = "https://api.mollie.com/v2";
 const CURRENCY = "EUR";
 
-function hygraphEndpoint(): string {
+function hygraphEndpoint() {
   const endpoint =
     process.env.HYGRAPH_ENDPOINT ?? process.env.VITE_HYGRAPH_ENDPOINT;
   if (!endpoint) throw new Error("Hygraph endpoint is not configured");
   return endpoint;
 }
 
-function siteUrl(): string {
+function siteUrl() {
   return process.env.SITE_URL ?? "http://localhost:5173";
 }
 
-function mollieApiKey(): string {
+function mollieApiKey() {
   const apiKey = process.env.MOLLIE_API_KEY;
   if (!apiKey) throw new Error("MOLLIE_API_KEY is not configured");
   return apiKey;
 }
 
-export interface CustomerDetails {
-  name: string;
-  email: string;
-  streetAndNumber: string;
-  postalCode: string;
-  city: string;
-  country: string;
-  region?: string;
-}
-
-export interface ApiResult {
-  status: number;
-  body: unknown;
-}
-
-interface ProductRecord {
-  name: string;
-  slug: string;
-  price: number;
-}
-
-export function parseCustomer(input: unknown): CustomerDetails | null {
+function parseCustomer(input) {
   if (!input || typeof input !== "object") return null;
 
-  const raw = input as Record<string, unknown>;
-  const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const raw = input;
+  const str = (value) => (typeof value === "string" ? value.trim() : "");
 
   const name = str(raw.name);
   const email = str(raw.email);
@@ -76,7 +54,7 @@ export function parseCustomer(input: unknown): CustomerDetails | null {
   };
 }
 
-async function fetchProductBySlug(slug: string): Promise<ProductRecord | null> {
+async function fetchProductBySlug(slug) {
   const response = await fetch(hygraphEndpoint(), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -88,34 +66,33 @@ async function fetchProductBySlug(slug: string): Promise<ProductRecord | null> {
     }),
   });
 
-  const json = (await response.json()) as {
-    data?: { product: ProductRecord | null };
-    errors?: unknown;
-  };
+  const json = await response.json();
   if (json.errors) throw new Error("Hygraph query failed");
-  return json.data?.product ?? null;
+  return (json.data && json.data.product) || null;
 }
 
-async function mollie<T>(path: string, init?: RequestInit): Promise<T> {
+async function mollie(path, init) {
   const response = await fetch(`${MOLLIE_API}${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${mollieApiKey()}`,
       "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
+      ...((init && init.headers) || {}),
     },
   });
 
-  const json = (await response.json()) as unknown;
+  const json = await response.json();
   if (!response.ok) {
-    throw new Error(`Mollie request failed (${response.status}): ${JSON.stringify(json)}`);
+    throw new Error(
+      `Mollie request failed (${response.status}): ${JSON.stringify(json)}`,
+    );
   }
-  return json as T;
+  return json;
 }
 
 // Creates a Mollie payment for a single product and resolves its hosted checkout URL.
-export async function createCheckout(payload: unknown): Promise<ApiResult> {
-  const body = (payload ?? {}) as Record<string, unknown>;
+async function createCheckout(payload) {
+  const body = payload || {};
   const slug = String(body.slug ?? "").trim();
   if (!slug) return { status: 400, body: { error: "Missing product slug" } };
 
@@ -142,54 +119,47 @@ export async function createCheckout(payload: unknown): Promise<ApiResult> {
     region: customer.region,
   };
 
-  const payment = await mollie<{ _links?: { checkout?: { href?: string } } }>(
-    "/payments",
-    {
-      method: "POST",
-      body: JSON.stringify({
-        amount: { currency: CURRENCY, value: product.price.toFixed(2) },
-        description: product.name,
-        redirectUrl: `${siteUrl()}/store/thanks`,
-        webhookUrl: `${siteUrl()}/api/webhook`,
-        // Customer + shipping details are stored on the payment and shown in the
-        // Mollie dashboard, alongside the free-form metadata below.
-        billingAddress: address,
-        shippingAddress: address,
-        metadata: {
-          slug: product.slug,
-          name: customer.name,
-          email: customer.email,
-          streetAndNumber: customer.streetAndNumber,
-          postalCode: customer.postalCode,
-          city: customer.city,
-          country: customer.country,
-          region: customer.region ?? "",
-        },
-      }),
-    },
-  );
+  const payment = await mollie("/payments", {
+    method: "POST",
+    body: JSON.stringify({
+      amount: { currency: CURRENCY, value: product.price.toFixed(2) },
+      description: product.name,
+      redirectUrl: `${siteUrl()}/store/thanks`,
+      webhookUrl: `${siteUrl()}/api/webhook`,
+      // Customer + shipping details are stored on the payment and shown in the
+      // Mollie dashboard, alongside the free-form metadata below.
+      billingAddress: address,
+      shippingAddress: address,
+      metadata: {
+        slug: product.slug,
+        name: customer.name,
+        email: customer.email,
+        streetAndNumber: customer.streetAndNumber,
+        postalCode: customer.postalCode,
+        city: customer.city,
+        country: customer.country,
+        region: customer.region ?? "",
+      },
+    }),
+  });
 
   const checkoutUrl = payment._links?.checkout?.href;
   if (!checkoutUrl) throw new Error("Mollie did not return a checkout URL");
   return { status: 200, body: { checkoutUrl } };
 }
 
-export async function getPaymentStatus(id: string): Promise<ApiResult> {
-  const payment = await mollie<{ status?: string }>(
-    `/payments/${encodeURIComponent(id)}`,
-  );
+async function getPaymentStatus(id) {
+  const payment = await mollie(`/payments/${encodeURIComponent(id)}`);
   const status = payment.status ?? "unknown";
   return { status: 200, body: { status, paid: status === "paid" } };
 }
 
-export async function handleWebhook(payload: unknown): Promise<ApiResult> {
-  const raw = (payload ?? {}) as Record<string, unknown>;
+async function handleWebhook(payload) {
+  const raw = payload || {};
   const id = typeof raw.id === "string" ? raw.id : undefined;
   if (!id) return { status: 400, body: { error: "Missing payment id" } };
 
-  const payment = await mollie<{ status?: string; metadata?: Record<string, unknown> }>(
-    `/payments/${encodeURIComponent(id)}`,
-  );
+  const payment = await mollie(`/payments/${encodeURIComponent(id)}`);
 
   if (payment.status === "paid") {
     // Fulfilment point: the shipping details live on payment.metadata and are
@@ -197,9 +167,16 @@ export async function handleWebhook(payload: unknown): Promise<ApiResult> {
     const m = payment.metadata ?? {};
     console.log(
       `[store] payment ${id} paid — ${m.name ?? "?"} <${m.email ?? "?"}> ` +
-      `${m.streetAndNumber ?? ""}, ${m.postalCode ?? ""} ${m.city ?? ""} ${m.country ?? ""}`,
+        `${m.streetAndNumber ?? ""}, ${m.postalCode ?? ""} ${m.city ?? ""} ${m.country ?? ""}`,
     );
   }
 
   return { status: 200, body: { ok: true } };
 }
+
+module.exports = {
+  parseCustomer,
+  createCheckout,
+  getPaymentStatus,
+  handleWebhook,
+};

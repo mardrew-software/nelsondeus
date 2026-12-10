@@ -1,6 +1,6 @@
 import path from "node:path";
 import express from "express";
-import { createCheckout, getPaymentStatus, handleWebhook } from "./store";
+import { createCheckout, getPaymentStatus, handleWebhook } from "./store.js";
 
 const PORT = Number(process.env.PORT ?? 3001);
 
