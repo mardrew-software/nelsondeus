@@ -1,10 +1,6 @@
-import "dotenv/config";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import express from "express";
 import { createMollieClient } from "@mollie/api-client";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.PORT ?? 3001);
 const SITE_URL = process.env.SITE_URL ?? "http://localhost:5173";
@@ -203,7 +199,7 @@ app.get("/api/payment/:id", async (req, res) => {
 // On Vercel the platform serves the static build and invokes the exported app
 // as a function, so both are skipped there.
 if (!process.env.VERCEL) {
-  const distDir = path.resolve(__dirname, "../dist");
+  const distDir = path.resolve(process.cwd(), "dist");
   app.use(express.static(distDir));
   app.get("*", (_req, res) => {
     res.sendFile(path.join(distDir, "index.html"));
