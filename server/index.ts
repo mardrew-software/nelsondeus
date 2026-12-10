@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.PORT ?? 3001);
 const SITE_URL = process.env.SITE_URL ?? "http://localhost:5173";
-const CURRENCY = process.env.STORE_CURRENCY ?? "EUR";
+const CURRENCY = "EUR";
 const HYGRAPH_ENDPOINT =
   process.env.HYGRAPH_ENDPOINT ?? process.env.VITE_HYGRAPH_ENDPOINT;
 
@@ -199,13 +199,19 @@ app.get("/api/payment/:id", async (req, res) => {
   }
 });
 
-// In production, serve the built SPA from the same origin (no CORS needed).
-const distDir = path.resolve(__dirname, "../dist");
-app.use(express.static(distDir));
-app.get("*", (_req, res) => {
-  res.sendFile(path.join(distDir, "index.html"));
-});
+// Locally we serve the built SPA from the same origin and bind a port.
+// On Vercel the platform serves the static build and invokes the exported app
+// as a function, so both are skipped there.
+if (!process.env.VERCEL) {
+  const distDir = path.resolve(__dirname, "../dist");
+  app.use(express.static(distDir));
+  app.get("*", (_req, res) => {
+    res.sendFile(path.join(distDir, "index.html"));
+  });
 
-app.listen(PORT, () => {
-  console.log(`[store] API listening on http://localhost:${PORT}`);
-});
+  app.listen(PORT, () => {
+    console.log(`[store] API listening on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
