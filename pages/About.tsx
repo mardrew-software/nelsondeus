@@ -69,7 +69,7 @@ export default function About() {
             <div className="px-6 py-8 md:px-10 md:py-12">
                 {loading && <div className="text-ink/60">Loading…</div>}
                 {error && <div className="text-red-700">Failed to load content.</div>}
-                <div className="grid grid-cols-[30%_1fr] gap-12">
+                <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[30%_1fr] sm:gap-12">
                     {about && (
                         <div className="flex flex-col gap-6">
                             {about.description?.html && (
@@ -93,7 +93,7 @@ export default function About() {
 
                     )}
                     {events.length > 0 && (
-                        <section className="grid grid-cols-[1fr_1fr] gap-3">
+                        <section className="flex flex-col gap-4 md:grid md:grid-cols-[1fr_1fr] md:gap-3">
                             {CATEGORY_ORDER.map((cat) => {
                                 const list = grouped[cat];
                                 if (!list || list.length === 0) return null;

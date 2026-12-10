@@ -30,7 +30,7 @@ function ProductCard({
       : images.length || 1;
 
   return (
-    <article className="grid grid-cols-[65%_1fr] gap-8 items-start">
+    <article className="flex flex-col gap-4 sm:grid sm:grid-cols-[65%_1fr] sm:gap-8">
       <div
         className="grid gap-1 md:gap-4"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
@@ -128,7 +128,7 @@ export default function Store() {
           <div className="text-center text-ink/60">Nothing for sale yet.</div>
         )}
 
-        <div className="flex flex-col gap-16">
+        <div className="flex flex-col gap-8">
           {products.sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()).map((product) => (
             <ProductCard
               key={product.slug}

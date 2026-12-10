@@ -81,7 +81,7 @@ function BlockGrid({
 
   return (
     <div
-      className="grid gap-1 md:gap-2"
+      className="flex flex-col sm:grid gap-4 sm:gap-2"
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
     >
       {embedUrl && <EmbedPlayerTile src={embedUrl} title={embedTitle} />}
@@ -117,49 +117,47 @@ export default function ItemGrid({ items }: ItemGridProps) {
           const embedUrl = resolveEmbedUrl(item.embedPlayer) ?? undefined;
 
           return (
-            <article key={item.id} className="group flex flex-col gap-2">
-              <div className="grid grid-cols-[15%_1fr] gap-6 items-start">
-                <div className="items-end text-right text-xs flex flex-col gap-1">
-                  <span className="font-semibold">
-                    {item.name}
-                  </span>
-                  {item.date && (
-                    <p className="lowercase text-xs text-ink/60">
-                      {new Date(item.date).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                      })}
-                    </p>
-                  )}
-                  {item.description?.html && (
-                    <div
-                      className="flex flex-col gap-1 prose prose-sm max-w-none text-ink/80"
-                      dangerouslySetInnerHTML={{ __html: item.description.html }}
-                    />
-                  )}
-                </div>
-                <div className="flex flex-col gap-1 md:gap-2">
-                  {blocks.length > 0 ? (
-                    blocks.map((block, i) => (
-                      <BlockGrid
-                        key={i}
-                        block={block}
-                        embedUrl={i === 0 ? embedUrl : undefined}
-                        embedTitle={item.name}
-                      />
-                    ))
-                  ) : (
-                    embedUrl && (
-                      <div
-                        className="grid gap-1 md:gap-2"
-                        style={{ gridTemplateColumns: "repeat(1, minmax(0, 1fr))" }}
-                      >
-                        <EmbedPlayerTile src={embedUrl} title={item.name} />
-                      </div>
-                    )
-                  )}
-                </div>
+            <article key={item.id} className="flex flex-col gap-4 md:grid md:grid-cols-[15%_1fr] md:gap-6 md:items-start">
+              <div className="text-left md:items-end md:text-right text-xs flex flex-col gap-1">
+                <span className="font-semibold">
+                  {item.name}
+                </span>
+                {item.date && (
+                  <p className="lowercase text-xs text-ink/60">
+                    {new Date(item.date).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                    })}
+                  </p>
+                )}
+                {item.description?.html && (
+                  <div
+                    className="flex flex-col gap-1 prose prose-sm max-w-none text-ink/80"
+                    dangerouslySetInnerHTML={{ __html: item.description.html }}
+                  />
+                )}
               </div>
+              <>
+                {blocks.length > 0 ? (
+                  blocks.map((block, i) => (
+                    <BlockGrid
+                      key={i}
+                      block={block}
+                      embedUrl={i === 0 ? embedUrl : undefined}
+                      embedTitle={item.name}
+                    />
+                  ))
+                ) : (
+                  embedUrl && (
+                    <div
+                      className="flex flex-col sm:grid gap-4 sm:gap-2"
+                      style={{ gridTemplateColumns: "repeat(1, minmax(0, 1fr))" }}
+                    >
+                      <EmbedPlayerTile src={embedUrl} title={item.name} />
+                    </div>
+                  )
+                )}
+              </>
             </article>
           );
         })}

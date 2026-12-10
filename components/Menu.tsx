@@ -148,7 +148,7 @@ export default function Menu() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4"
+              className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 flex-wrap justify-center"
             >
               {SOCIAL_MEDIA_LINKS.map(({ label, to, Icon, weight = "fill" }) => (
                 <Link
