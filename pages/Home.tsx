@@ -14,14 +14,14 @@ export default function Home() {
 
       {/* Mobile: simplified layout (hover-based animation not viable on touch) */}
       <div className="w-full flex flex-col justify-between min-h-[calc(100vh-60px)] md:hidden">
-        <div className="pt-16 h-full w-full flex flex-col justify-center items-center gap-10">
+        <div className="pt-8 h-full w-full flex flex-col justify-center items-center gap-16">
           <nav className="flex w-full flex-col justify-center items-center gap-6">
             {LINKS.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
                 style={{ fontFamily: "Faster One, sans-serif", fontSize: "42px" }}
-                className="text-4xl font-light uppercase tracking-tight text-black transition-colors hover:text-white md:text-12xl"
+                className="text-xl font-light uppercase tracking-tight text-black transition-colors hover:text-white md:text-12xl"
               >
                 {link.label}
               </Link>
