@@ -46,6 +46,7 @@ export interface About {
   images?: HygraphImagesBlock[] | null;
   description?: { html?: string } | null;
   events?: AboutEvent[] | null;
+  links?: string[] | string | null;
 }
 
 export interface SiteData {

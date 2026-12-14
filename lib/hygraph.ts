@@ -46,6 +46,7 @@ const SITE_QUERY = gql`
       slug
     }
     abouts {
+      links
       images {
         images {
           url

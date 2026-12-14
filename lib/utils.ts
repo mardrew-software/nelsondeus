@@ -1,5 +1,5 @@
 import { ComponentType } from "react";
-import type { HygraphImagesBlock } from "./types";
+import type { HygraphImagesBlock, Item } from "./types";
 import {
   AppleLogoIcon,
   DiscIcon,
@@ -108,6 +108,8 @@ export function formatDate(date?: string | null): string {
 interface MenuLink {
   label: string;
   to: string;
+  /** True when the link points at a Hygraph item category. */
+  category?: boolean;
 }
 
 interface SocialMediaLink {
@@ -118,53 +120,74 @@ interface SocialMediaLink {
 }
 
 export const LINKS: MenuLink[] = [
-  { label: "visuals", to: "/visuals" },
-  { label: "music", to: "/music" },
+  { label: "visuals", to: "/visuals", category: true },
+  { label: "music", to: "/music", category: true },
+  { label: "videos", to: "/videos", category: true },
   { label: "about", to: "/about" },
   { label: "store", to: "/store" },
+  { label: "archive", to: "/archive", category: true },
 ];
 
-export const SOCIAL_MEDIA_LINKS: SocialMediaLink[] = [
-  {
-    label: "Follow on Instagram",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: InstagramLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on YouTube",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: YoutubeLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Apple Music",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: AppleLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Deezer",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: EqualizerIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Spotify",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: SpotifyLogoIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Qobuz",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: DiscIcon,
-    weight: "fill",
-  },
-  {
-    label: "Follow on Bandcamp",
-    to: "https://www.instagram.com/_nelson_deus",
-    Icon: ParallelogramIcon,
-    weight: "fill",
-  },
-];
+/**
+ * The menu links to show: static links always, category links only when the
+ * matching category has at least one Hygraph item.
+ */
+export function availableLinks(items: Item[]): MenuLink[] {
+  const categories = new Set(
+    items
+      .map((item) => (item.category ?? "").trim().toLowerCase())
+      .filter(Boolean),
+  );
+
+  return LINKS.filter(
+    (link) =>
+      !link.category ||
+      categories.has(link.to.replace(/^\/+/, "").toLowerCase()),
+  );
+}
+
+const SOCIAL_ICONS: {
+  match: RegExp;
+  label: string;
+  Icon: ComponentType<IconProps>;
+}[] = [
+    { match: /instagram/i, label: "Follow on Instagram", Icon: InstagramLogoIcon },
+    { match: /youtube|youtu\.be/i, label: "Follow on YouTube", Icon: YoutubeLogoIcon },
+    { match: /apple/i, label: "Follow on Apple Music", Icon: AppleLogoIcon },
+    { match: /deezer/i, label: "Follow on Deezer", Icon: EqualizerIcon },
+    { match: /spotify/i, label: "Follow on Spotify", Icon: SpotifyLogoIcon },
+    { match: /qobuz/i, label: "Follow on Qobuz", Icon: DiscIcon },
+    { match: /bandcamp/i, label: "Follow on Bandcamp", Icon: ParallelogramIcon },
+  ];
+
+/**
+ * Turns the About `links` field (one social link per line) into renderable
+ * social links. The icon is chosen by matching the provider name inside each
+ * line (e.g. "instagram"), and the link target is the URL found in that line.
+ */
+export function parseSocialLinks(
+  links?: string[] | string | null,
+): SocialMediaLink[] {
+  if (!links) return [];
+
+  const lines = Array.isArray(links) ? links : links.split("\n");
+  const result: SocialMediaLink[] = [];
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+
+    const provider = SOCIAL_ICONS.find(({ match }) => match.test(line));
+    if (!provider) continue;
+
+    const url = line.match(/https?:\/\/\S+/)?.[0] ?? line;
+    result.push({
+      label: provider.label,
+      to: url,
+      Icon: provider.Icon,
+      weight: "fill",
+    });
+  }
+
+  return result;
+}

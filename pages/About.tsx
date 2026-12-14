@@ -105,7 +105,9 @@ export default function About() {
                                         <ul className="text-sm flex flex-col gap-4">
                                             {list.sort((a, b) => getSortTime(b) - getSortTime(a)).map((ev) => (
                                                 <li key={ev.id} className="flex flex-col gap-1/2">
-                                                    <a href={ev.link ?? undefined} target="_blank" rel="noopener noreferrer" className="hover:underline underline-2 font-medium text-ink">{ev.name}</a>
+                                                    {ev.link ? (
+                                                        <a href={ev.link ?? undefined} target="_blank" rel="noopener noreferrer" className="hover:underline underline-2 font-medium text-ink">{ev.name}</a>
+                                                    ) : <span className="font-medium text-ink">{ev.name}</span>}
                                                     <span className="lowercase flex flex-rowtext-sm text-ink/60">
                                                         {ev.startDate && formatDate(ev.startDate)}
                                                         {ev.startDate && !ev.endDate ? " - now" : ""}

@@ -14,7 +14,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-pink-site px-6 py-6 md:px-10 md:py-12">
       <div className={`w-full ${isHome ? "hidden md:flex" : "flex"}`}> <Menu /></div>
-      <main className="max-w-6xl mx-auto">{children}</main>
+      <main className="max-w-[80vw] mx-auto">{children}</main>
     </div>
   );
 }

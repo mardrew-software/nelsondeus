@@ -36,6 +36,18 @@ export const HOTSPOTS: Hotspot[] = [
         frames: [frame2, frame3, frame1],
     },
     {
+        to: "/videos",
+        label: "videos",
+        area: { top: 28, left: 6, width: 42, height: 55 },
+        frames: [frame2, frame3, frame1],
+    },
+    {
+        to: "/archive",
+        label: "archive",
+        area: { top: 28, left: 6, width: 42, height: 55 },
+        frames: [frame2, frame3, frame1],
+    },
+    {
         to: "/about",
         label: "about",
         area: { top: 52, left: 28, width: 50, height: 42 },

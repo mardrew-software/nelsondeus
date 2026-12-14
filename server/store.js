@@ -167,7 +167,7 @@ async function handleWebhook(payload) {
     const m = payment.metadata ?? {};
     console.log(
       `[store] payment ${id} paid — ${m.name ?? "?"} <${m.email ?? "?"}> ` +
-        `${m.streetAndNumber ?? ""}, ${m.postalCode ?? ""} ${m.city ?? ""} ${m.country ?? ""}`,
+      `${m.streetAndNumber ?? ""}, ${m.postalCode ?? ""} ${m.city ?? ""} ${m.country ?? ""}`,
     );
   }
 

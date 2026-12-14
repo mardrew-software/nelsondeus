@@ -1,9 +1,14 @@
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import { HOME_BASE_IMAGE } from "../lib/homeConfig";
-import { LINKS, SOCIAL_MEDIA_LINKS } from "@/lib/utils";
+import { availableLinks, parseSocialLinks } from "@/lib/utils";
+import { useSiteData } from "@/lib/data";
 
 export default function Home() {
+  const { data } = useSiteData();
+  const socialLinks = parseSocialLinks(data.abouts[0]?.links);
+  const links = availableLinks(data.items);
+
   return (
     <Layout>
       {/* Desktop: full interactive collage */}
@@ -13,10 +18,10 @@ export default function Home() {
       </div>
 
       {/* Mobile: simplified layout (hover-based animation not viable on touch) */}
-      <div className="w-full h-full flex flex-col justify-between min-h-[calc(100vh-60px)] md:hidden">
-        <div className="pt-6 h-full w-full flex flex-col justify-center items-center gap-16">
-          <nav className="fixed top-8 left-1/2 -translate-x-1/2 z-10 flex w-full flex-col justify-center items-center gap-6">
-            {LINKS.map((link) => (
+      <div className="w-full h-full md:hidden">
+        <div className="top-16 left-1/2 -translate-x-1/2 h-full w-full fixed">
+          <nav className="fixed z-10 flex w-full flex-col justify-center items-center gap-6">
+            {links.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
@@ -30,12 +35,12 @@ export default function Home() {
           <img
             src={HOME_BASE_IMAGE}
             alt="Nelson Deus"
-            className="fixed top-8 w-full max-w-md select-none"
+            className="select-none"
             draggable={false}
           />
         </div>
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 justify-center">
-          {SOCIAL_MEDIA_LINKS.map(({ label, to, Icon, weight = "fill" }) => (
+          {socialLinks.map(({ label, to, Icon, weight = "fill" }) => (
             <Link
               key={label}
               to={to}
