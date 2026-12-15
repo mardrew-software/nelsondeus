@@ -20,9 +20,7 @@ export default function Menu() {
 
   const inkRadius = useMemo(() => {
     if (typeof window === "undefined") return 1500;
-    // Stop at 3/4 of the diagonal so the ink shape stays visible
-    // and part of the page shows through at the far corner.
-    return Math.hypot(window.innerWidth, window.innerHeight) * 0.75;
+    return Math.hypot(window.innerWidth, window.innerHeight);
   }, []);
 
   const openMenu = () => {
